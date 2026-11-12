@@ -94,7 +94,6 @@
         nix-tree
 
         # utilities
-        rename
         sd
         zip
         trash-cli
