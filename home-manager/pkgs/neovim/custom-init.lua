@@ -25,13 +25,6 @@ vim.filetype.add({
 --                             autocmds                             --
 ----------------------------------------------------------------------
 
--- highlight yanked text
-autocmd("TextYankPost", {
-  callback = function()
-    vim.hl.on_yank({ timeout = 400 })
-  end,
-})
-
 -- restore cursor position when opening a file
 autocmd("BufReadPost", {
   pattern = "*",
@@ -338,12 +331,24 @@ fzf_lua.setup({
   git_icons = true,
   winopts = {
     border = "rounded",
+    height = 0.5,
+    row = 0.5,
+    col = 0.5,
+    preview = { vertical = "up:60%", scrollbar = false },
   },
-  files = {
-    cwd_prompt = false,
-  },
-  oldfiles = {
-    include_current_session = true,
+  files = { cwd_prompt = false },
+  oldfiles = { include_current_session = true },
+  actions = {
+    files = {
+      -- Pickers inheriting these actions:
+      --   files, git_files, git_status, grep, lsp, oldfiles, quickfix, loclist,
+      --   tags, btags, args, buffers, tabs, lines, blines
+      ["enter"] = fzf_lua.actions.file_edit,
+      ["ctrl-s"] = fzf_lua.actions.file_split,
+      ["ctrl-v"] = fzf_lua.actions.file_vsplit,
+      ["ctrl-i"] = fzf_lua.actions.toggle_ignore,
+      ["ctrl-h"] = fzf_lua.actions.toggle_hidden,
+    },
   },
 })
 local function find_files_from_git_or_cwd(opts)
@@ -369,8 +374,35 @@ vim.keymap.set({ "n" }, "<leader>fq", fzf_lua.quickfix, { desc = "Quickfix" })
 vim.keymap.set({ "n" }, "<leader>fs", live_grep_from_project_git_root, { desc = "Grep in project" })
 vim.keymap.set({ "n" }, "<leader>fm", fzf_lua.marks, { desc = "Marks" })
 vim.keymap.set({ "n" }, "<leader>j", function()
-  local recipes = vim.split(vim.fn.system("just --list --explain"), "\n")
-  return require("fzf-lua").fzf_exec(recipes, {
+  local recipes = vim.fn.systemlist("just --list --explain")
+
+  if recipes[1] == "error: no justfile found" then
+    vim.notify("No justfile found", vim.log.levels.ERROR)
+    return
+  end
+
+  local window_width = string.len(recipes[1])
+
+  -- remove any with arguments
+  local valid_recipes = {}
+  for _, entry in ipairs(recipes) do
+    local recipe_name = vim.trim(vim.split(entry, "#")[1])
+    if #vim.split(recipe_name, " ") == 1 then
+      local entry_width = string.len(entry)
+      table.insert(valid_recipes, entry)
+      if entry_width > window_width then
+        window_width = entry_width
+      end
+    end
+  end
+  table.insert(valid_recipes, 1, recipes[1]) -- add back the heading
+
+  return require("fzf-lua").fzf_exec(valid_recipes, {
+    winopts = {
+      height = #valid_recipes + 6,
+      width = window_width + 10,
+      title = "just recipes",
+    },
     fzf_opts = { ["--header-lines"] = 1 },
     actions = {
       default = function(selection)
@@ -386,6 +418,7 @@ vim.keymap.set({ "n" }, "<leader>j", function()
 end, { desc = "Run `just` command" })
 
 -- yank ring (clipboard history)
+-- also highlights yanked and put text with the YankyPut highlight group
 require("yanky").setup({
   ring = {
     filter = function(entry, _)
