@@ -9,13 +9,6 @@
   # nixos-rebuild switch --install-bootloader --use-remote-sudo --flake ./path-to-flake#output-name
   # nix run home-manager/release-24.11 -- switch --impure --flake ./path-to-flake#output-name
   imports = [
-    # (
-    #   let
-    #     autostart-pkgs = with pkgs; [ onedrivegui ];
-    #   in
-    #   import ../scripts/autostart.nix { inherit config pkgs autostart-pkgs; }
-    # )
-
     (import ./pkgs/agenix/agenix.nix {
       inherit config pkgs;
       inherit (flake-inputs) agenix;
@@ -33,15 +26,6 @@
       inherit config pkgs colours;
       inherit (flake-inputs) plasma-manager;
     })
-    # (import ./pkgs/vesktop/vesktop.nix {
-    #   inherit config pkgs colours;
-    #   inherit (flake-inputs) nixcord;
-    # })
-    # (import ./pkgs/niri.nix {
-    #   inherit config;
-    #   inherit pkgs;
-    #   inherit (flake-inputs) niri;
-    # })
 
     ./gaming.nix
   ]
@@ -69,7 +53,7 @@
       "fzf"
       "git" # also installed system-wide
       "kitty"
-      "latex"
+      # "latex"
       "lazygit"
       "neovim/neovim"
       "pdftools"
@@ -82,7 +66,7 @@
       # "vscodium/vscodium"
       "xdg"
       "yazi"
-      "zotero/zotero"
+      # "zotero/zotero"
       "zoxide"
     ]
   );
@@ -93,7 +77,6 @@
     nix-search-tv
 
     # cli programs
-    broot
     cbonsai
     cloc
     dconf
@@ -101,46 +84,31 @@
     jless # https://jless.io/user-guide
     jq
     lavat
-    libqalculate # provides qalc cmd
     lua
-    parallel
     pond
-    rogue
     starfetch
     tokei
     ugrep
     unar
-    wiki-tui
     wl-clipboard
     xdg-ninja
-    # xwayland-satellite-stable # niri
 
     # gui programs
-    deskflow
-    # ds9
     imv
     karp
     kdePackages.ark # archive manager
     kdePackages.dolphin
-    keepassxc
     krita
     kdePackages.okular
-    onedrivegui
     onlyoffice-desktopeditors
-    prismlauncher
     qjournalctl
-    qownnotes
     vlc
     zoom-us
     discord
-    # sonic-pi # reported as broken in 26.05
     anki
-    dolphin-emu
     kdePackages.skanlite
 
     kdePackages.kdialog
-    heroic
-    ventoy-full-qt
     darktable
     bitwarden-desktop
     sshfs
@@ -168,21 +136,6 @@
   '';
 
   fonts.fontconfig.enable = true;
-
-  xdg.configFile."onedrive-gui/gui_settings".text = ''
-    [SETTINGS]
-    start_minimized = True
-    frameless_window = False
-    combined_start_stop_button = True
-    show_debug = False
-    save_debug = False
-    log_rotation_interval = 12
-    log_backup_count = 3
-    log_file = /tmp/onedrive-gui/onedrive-gui.log
-    debug_level = WARNING
-    client_bin_path = onedrive
-    qwebengine_login = False
-  '';
 
   programs.bash.bashrcExtra = ''
     # add completions

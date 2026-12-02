@@ -69,6 +69,7 @@
 
     cambium-nix
 
+    just
     file
     hexyl
     gh

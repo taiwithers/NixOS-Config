@@ -2,7 +2,7 @@
   description = "NixOS/Home Manager Configuration";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     agenix = {
       url = "github:ryantm/agenix";
@@ -34,7 +34,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -114,7 +114,7 @@
     };
 
     stylix = {
-      url = "github:danth/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.05";
       inputs.base16-fish.follows = "";
       inputs.base16-helix.follows = "";
       inputs.base16-vim.follows = "";
@@ -148,8 +148,6 @@
       pkgs-config = {
         allowUnfree = true;
         permittedInsecurePackages = [
-          "deskflow-1.19.0"
-          "ventoy-qt5-1.1.12"
         ];
       };
 
@@ -278,6 +276,7 @@
             {
               nixpkgs.config = pkgs-config;
               home.username = username;
+              stylix.enableReleaseChecks = false; # until stylix 26.11 release
             }
             (./. + "/home-manager/${config-name}.nix")
             ./home-manager/common.nix

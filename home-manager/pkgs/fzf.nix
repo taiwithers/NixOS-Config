@@ -146,18 +146,18 @@ in
     colors = { };
 
     # typing "fzf" as a command
-    defaultCommand = "fd --type file --type symlink --hidden --exclude \.git";
+    defaultCommand = "fd --type file --type symlink --hidden --exclude .git";
     defaultOptions = fzfDefaultOptions;
 
     # ctrl-r
-    historyWidgetOptions = fzfDefaultOptions;
+    historyWidget.options = fzfDefaultOptions;
 
     # alt-c
-    changeDirWidgetCommand = "fd --type directory";
-    changeDirWidgetOptions = fzfDefaultOptions ++ [ "--preview 'fzf-previewer {}'" ];
+    changeDirWidget.command = "fd --type directory";
+    changeDirWidget.options = fzfDefaultOptions ++ [ "--preview 'fzf-previewer {}'" ];
 
     # ctrl-t
-    fileWidgetCommand = defaultCommand;
-    fileWidgetOptions = fzfDefaultOptions ++ [ "--preview 'fzf-previewer {}'" ];
+    fileWidget.command = defaultCommand;
+    fileWidget.options = fzfDefaultOptions ++ [ "--preview 'fzf-previewer {}'" ];
   };
 }

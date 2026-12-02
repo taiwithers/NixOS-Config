@@ -20,21 +20,10 @@ python3Packages.buildPythonPackage rec {
 
   prePatch =
     let
-      nixpkgs_pydantic =
-        if (lib.versionAtLeast python3Packages.pydantic.version "2.13") then
-          throw "Remove Pydantic version constraint"
-        else
-          python3Packages.pydantic.version;
-
-      nixpkgs_typer =
-        if (lib.versionAtLeast python3Packages.typer.version "0.25.1") then
-          throw "Remove typer version constraint"
-        else
-          python3Packages.typer.version;
+      nixpkgs_typer = python3Packages.typer.version;
     in
     ''
       substituteInPlace pyproject.toml \
-        --replace-fail 'pydantic>=2.13.4,<3' 'pydantic==${nixpkgs_pydantic}' \
         --replace-fail 'typer>=0.25.1,<0.26' 'typer==${nixpkgs_typer}' \
     '';
 

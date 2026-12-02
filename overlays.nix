@@ -29,6 +29,8 @@ _:
           inherit rev;
           inherit hash;
         };
+        # don't check for required lua modules, since we aren't handling dependencies
+        doCheck = false;
       });
     inherit (self) unstable;
   in
@@ -43,7 +45,6 @@ _:
       ];
       file = name;
     };
-    blesh = unstable.blesh;
     brightness-control = customScript rec {
       name = "brightness-control";
       runtimeInputs = [
@@ -107,9 +108,7 @@ _:
       file = "get-package-dir";
     };
     kdePackages = super.kdePackages // {
-      inherit (super) kara darkly;
-      klassy = customDerivation "klassy";
-      inherit (unstable.kdePackages) krohnkite;
+      inherit (super) kara darkly klassy;
     };
     nbpreview = customDerivation "nbpreview";
     nixshell = customScript rec {
@@ -122,7 +121,6 @@ _:
     };
     pond = customDerivation "pond";
     prettier-plugin-astro = customDerivation "prettier-plugin-astro";
-    prettier-plugin-jinja-template = customDerivation "prettier-plugin-jinja-template";
     python-http-server = self.buildFHSEnv {
       name = "serve";
       runScript = "${self.python3}/bin/python -m http.server";
@@ -137,7 +135,6 @@ _:
       ];
       file = "nix-search-wrapper";
     };
-    starfetch = customDerivation "starfetch";
     cambium-nix = self.cambium.overrideAttrs (oldAttrs: {
       postPatch = ''
         substituteInPlace pyproject.toml \

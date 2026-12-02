@@ -1,7 +1,7 @@
 { pkgs, ... }:
 let
-  latex = pkgs.texlive.combine {
-    inherit (pkgs.texlive)
+  latex = pkgs.texliveSmall.withPackages (
+    ps: with ps; [
       collection-basic
       collection-latex
       collection-latexrecommended
@@ -72,8 +72,8 @@ let
       subfigure # subfigures and lists of figures/tables
       wasysym # some kind of font support? needed for thesis
       wasy # same as wasysym
-      ;
-  };
+      ]
+  );
 in
 {
   home.packages =

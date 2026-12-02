@@ -142,7 +142,7 @@
         "confdir" = "cd ${nixConfigDirectory}";
         "nvdir" = "cd ${nixConfigDirectory}/home-manager/pkgs/neovim";
         "rebuild" =
-          "home-manager switch --flake ${nixConfigDirectory}#${config-name} -b backup --impure && diff-hm-generations ";
+          "home-manager switch --flake ${nixConfigDirectory}#${config-name} --impure && diff-hm-generations ";
         # note we need `--impure` in order to symlink wsl-clipboard.lua
         "pullconfig" = "(cd ${nixConfigDirectory} && git pull)";
         "formatconfig" = "(cd ${nixConfigDirectory} && nix fmt)";
@@ -203,6 +203,8 @@
       };
     };
 
+    home.backupFileExtension = "backup";
+    home.pointerCursor.enable = true; # new since 26.11
     news.display = "silent"; # no output about hm news during switch
     nix.package = pkgs.lix;
     nix.settings.experimental-features = [

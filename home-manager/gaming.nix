@@ -5,6 +5,9 @@
     mgba
     mindustry-wayland
     rare
+    prismlauncher
+    dolphin-emu
+    heroic
   ];
 
   # run steam with gpu

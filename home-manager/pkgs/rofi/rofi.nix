@@ -22,6 +22,7 @@
       # rofi-systemd
     ];
 
+    settings = {
     cycle = false; # cycle through results
     extraConfig = rec {
       modes = "drun,run,filebrowser,calc";
@@ -87,6 +88,7 @@
       kb-cancel = "Escape,Control+bracketleft";
     };
     location = "center";
+};
     theme = with config.lib.formats.rasi; {
       # Modified from
       # Author : Aditya Shakya (adi1090x)
@@ -419,13 +421,5 @@
         text-color = mkLiteral "@foreground-colour";
       };
     };
-
-    pass = {
-      enable = false;
-      extraConfig = "";
-      # package = pkgs.rofi-pass-wayland;
-      stores = [ ];
-    };
-
   };
 }
