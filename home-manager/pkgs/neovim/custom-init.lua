@@ -326,7 +326,7 @@ vim.keymap.set("n", "<leader>H", require("which-key").show, { desc = "Open which
 -- fzf-lua as picker
 local fzf_lua = require("fzf-lua")
 fzf_lua.setup({
-  ui_select = true,
+  ui_select = {},
   file_icons = true,
   git_icons = true,
   winopts = {
@@ -350,6 +350,7 @@ fzf_lua.setup({
       ["ctrl-h"] = fzf_lua.actions.toggle_hidden,
     },
   },
+  fzf_colors = true, -- generate colourscheme for picker area based on nvim colours
 })
 local function find_files_from_git_or_cwd(opts)
   -- https://github.com/ibhagwan/fzf-lua/issues/140#issuecomment-920966786
@@ -498,7 +499,9 @@ require("colorizer").setup({
   },
 })
 
--- style the command line and notifications?
+-- style the command line and notifications
+-- one day replace w/ stuff like mini.notify and ui2
+-- issues: "buffer saved" messages, repeated notifs when moving through search results, cmdline/search completion window positioning
 require("noice").setup({
   presets = {
     long_message_to_split = true,
