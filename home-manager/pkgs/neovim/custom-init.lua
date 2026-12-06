@@ -326,7 +326,6 @@ vim.keymap.set("n", "<leader>H", require("which-key").show, { desc = "Open which
 -- fzf-lua as picker
 local fzf_lua = require("fzf-lua")
 fzf_lua.setup({
-  ui_select = {},
   file_icons = true,
   git_icons = true,
   winopts = {
@@ -338,6 +337,16 @@ fzf_lua.setup({
   },
   files = { cwd_prompt = false },
   oldfiles = { include_current_session = true },
+  previewers = {
+    builtin = {
+      extensions = {
+        ["png"] = { "chafa", "{file}" },
+        ["jpg"] = { "chafa", "{file}" },
+        ["svg"] = { "chafa", "{file}" },
+        ["webp"] = { "chafa", "{file}" },
+      },
+    },
+  },
   actions = {
     files = {
       -- Pickers inheriting these actions:
@@ -352,6 +361,17 @@ fzf_lua.setup({
   },
   fzf_colors = true, -- generate colourscheme for picker area based on nvim colours
 })
+fzf_lua.register_ui_select(function(_, items)
+  -- auto-calculate the height of the ui.select window based on number of entries
+  local min_h, max_h = 0.15, 0.70
+  local h = (#items + 4) / vim.o.lines
+  if h < min_h then
+    h = min_h
+  elseif h > max_h then
+    h = max_h
+  end
+  return { winopts = { height = h, width = 0.60, row = 0.40 } }
+end)
 local function find_files_from_git_or_cwd(opts)
   -- https://github.com/ibhagwan/fzf-lua/issues/140#issuecomment-920966786
   if not opts then

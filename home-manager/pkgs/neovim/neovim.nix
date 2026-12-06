@@ -65,6 +65,7 @@ in
       fd
       bat
       ripgrep
+      chafa
     ];
     plugins = with pkgs.vimPlugins; [
       lualine-nvim # status bar
