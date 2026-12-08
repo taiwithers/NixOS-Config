@@ -335,7 +335,6 @@ fzf_lua.setup({
     col = 0.5,
     preview = { vertical = "up:60%", scrollbar = false },
   },
-  files = { cwd_prompt = false },
   oldfiles = { include_current_session = true },
   previewers = {
     builtin = {
@@ -347,8 +346,22 @@ fzf_lua.setup({
       },
     },
   },
+  keymap = {
+    builtin = {
+      false,
+      ["<C-j>"] = "preview-page-down",
+      ["<C-k>"] = "preview-page-up",
+      ["<C-/>"] = "toggle-help",
+    },
+    fzf = {
+      false,
+      ["ctrl-a"] = "beginning-of-line",
+      ["ctrl-e"] = "end-of-line",
+    },
+  },
   actions = {
     files = {
+      false,
       -- Pickers inheriting these actions:
       --   files, git_files, git_status, grep, lsp, oldfiles, quickfix, loclist,
       --   tags, btags, args, buffers, tabs, lines, blines
@@ -360,6 +373,14 @@ fzf_lua.setup({
     },
   },
   fzf_colors = true, -- generate colourscheme for picker area based on nvim colours
+  -- picker-specific options
+  files = { cwd_prompt = false },
+  buffers = {
+    actions = { ["ctrl-d"] = { fn = fzf_lua.actions.buf_del, reload = true } },
+  },
+  marks = {
+    actions = { ["ctrl-d"] = { fn = fzf_lua.actions.mark_del, reload = true } },
+  },
 })
 fzf_lua.register_ui_select(function(_, items)
   -- auto-calculate the height of the ui.select window based on number of entries
