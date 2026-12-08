@@ -35,6 +35,19 @@ _:
     inherit (self) unstable;
   in
   {
+    fzf-conda-envs = customScript rec {
+      name = "fzf-conda-envs";
+      runtimeInputs = [
+        (self.python3.withPackages (
+          ps: with ps; [
+            pipdeptree
+          ]
+        ))
+        self.fzf
+        self.ripgrep
+      ];
+      file = name;
+    };
     battery-scripts = customScript rec {
       name = "battery-scripts";
       runtimeInputs = [

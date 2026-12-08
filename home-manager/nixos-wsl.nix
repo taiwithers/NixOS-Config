@@ -86,6 +86,7 @@
         echo "$id"
       '';
     })
+    fzf-conda-envs
   ];
 
   programs.git = {
