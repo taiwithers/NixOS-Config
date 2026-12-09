@@ -158,6 +158,10 @@ in
 
     # ctrl-t
     fileWidget.command = defaultCommand;
-    fileWidget.options = fzfDefaultOptions ++ [ "--preview 'fzf-previewer {}'" ];
+    fileWidget.options = fzfDefaultOptions ++ [
+      "--preview 'fzf-previewer {}'"
+      "--bind 'ctrl-o:execute(nvim {+})+abort'" # not using `become` https://github.com/junegunn/fzf/discussions/4727
+      "--footer 'enter: paste / edit: ctrl-o'"
+    ];
   };
 }

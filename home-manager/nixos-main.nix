@@ -53,20 +53,15 @@
       "fzf"
       "git" # also installed system-wide
       "kitty"
-      # "latex"
       "lazygit"
       "neovim/neovim"
       "pdftools"
-      # "python/python"
       "ripgrep"
       "rofi/rofi" # uses colours
       "starship"
-      # "sublime-text/sublime-text"
       "tldr"
-      # "vscodium/vscodium"
       "xdg"
       "yazi"
-      # "zotero/zotero"
       "zoxide"
     ]
   );

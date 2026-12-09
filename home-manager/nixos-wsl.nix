@@ -30,15 +30,11 @@
         "eza"
         "fzf"
         "glow"
-        # "kitty" # use icat on remote
-        # "latex"
         "lazygit"
         "micromamba"
         "neovim/neovim"
         "pdftools"
-        # "python/python"
         "ripgrep"
-        # "sublime-text/sublime-text"
         "starship"
         "tldr"
         "yazi"
@@ -61,7 +57,6 @@
 
     traceroute
     strace
-    # ds9
     cloc
     visidata
     jq
@@ -89,12 +84,8 @@
     fzf-conda-envs
   ];
 
-  programs.git = {
-    settings = {
-      credential.credentialStore = "gpg";
-    };
-    # signing.key = pkgs.lib.mkForce null;
-    # signing.signByDefault = pkgs.lib.mkForce false;
+  programs.git.settings = {
+    credential.credentialStore = "gpg";
   };
 
   home.sessionVariables = {
@@ -147,29 +138,6 @@
         setup_history()
   '';
 
-  # home.activation."astropyFoldersActivation" =
-  #   with config.common;
-  #   config.lib.dag.entryAfter [ "writeBoundary" ] ''
-  #     if [[ ! -d "${configHome}/astropy" ]]; then
-  #       mkdir "${configHome}/astropy"
-  #     fi
-
-  #     if [[ ! -d "${cacheHome}/astropy" ]]; then
-  #       mkdir "${cacheHome}/astropy"
-  #     fi
-  #   '';
-
-  # home.activation."linkBinariesForSudo" =
-  #   let
-  #     pkgname = pkgs.eza;
-  #     binary = "eza";
-  #   in
-  #   config.lib.dag.entryAfter [ "writeBoundary" ] ''
-  #     if [[ ! -e "/usr/bin/${binary}" ]]; then # file does not exist
-  #       sudo ln -s ${pkgname}/bin/${binary} /usr/bin/${binary}
-  #     fi
-  #   '';
-
   nix.gc = {
     automatic = true;
     dates = "weekly";
@@ -180,7 +148,5 @@
   common.useXDG = true;
   common.nixos = true;
   common.wsl = true;
-  # home.shellAliases."storagespace" =
-  # "dust --no-percent-bars --depth 0 --no-colors --skip-total --full-paths /1-Data-Fast /2-Data-Medium /3-Data-Slow /home/$USER /nix";
   home.stateVersion = "24.11";
 }
