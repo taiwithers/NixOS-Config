@@ -2,9 +2,10 @@
   description = "Project Description";
 
   inputs = {
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     # issues with 26.05+ for micromamba
     # https://discourse.nixos.org/t/how-to-properly-use-micromamba-mamba-cpp-in-nix-develop-shell/78127
-    nixpkgs.url = "https://channels.nixos.org/nixos-25.11/nixexprs.tar.zst";
+    micromamba-nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
 
     flake-utils = {
       url = "github:numtide/flake-utils";
@@ -14,7 +15,7 @@
   };
 
   outputs =
-    { nixpkgs, ... }@flake-inputs:
+    { nixpkgs, micromamba-nixpkgs, ... }@flake-inputs:
     let
       nixpkgs-for-system = sys: nixpkgs.legacyPackages.${sys};
 
@@ -27,11 +28,15 @@
         pkgs.zlib
       ];
 
-      micromamba-wrapped = pkgs.buildFHSEnv {
-        name = "micromamba"; # executable inside env
-        LD_LIBRARY_PATH = "${libraries}";
-        runScript = "${pkgs.micromamba}/bin/micromamba";
-      };
+      micromamba-wrapped =
+        let
+          micromamba-package = micromamba-nixpkgs.legacyPackages.${system}.micromamba;
+        in
+        pkgs.buildFHSEnv {
+          name = "micromamba"; # executable inside env
+          LD_LIBRARY_PATH = "${libraries}";
+          runScript = "${micromamba-package}/bin/micromamba";
+        };
     in
     {
       devShells.${system}.default = pkgs.mkShell {
@@ -40,11 +45,16 @@
         packages = [
           pkgs.just
           # pkgs.nodejs_latest
+
           # micromamba-wrapped
 
           # (pkgs.poetry.withPlugins (ps: [ pkgs.python313Packages.poetry-dynamic-versioning ]))
           # OR
           # pkgs.poetry
+
+          # (pkgs.python313.withPackages (pypkgs: [
+          #   pypkgs.ipython
+          # ]))
         ];
       };
     };
