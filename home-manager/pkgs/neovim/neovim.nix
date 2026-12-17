@@ -67,6 +67,7 @@ in
       ripgrep
       chafa
     ];
+
     plugins = with pkgs.vimPlugins; [
       lualine-nvim # status bar
       mini-nvim # mini (autopairs, delete buffer without changing layout)
@@ -103,18 +104,14 @@ in
       jinja-vim # fixes jinja syntax highlighting, ftplugin, so no setup
       headhunter-nvim # keymaps for git conflicts
       vimtex # latex keymaps
+      nvim-autopairs
 
       # completion and sources
-      nvim-cmp
-      nvim-autopairs
-      cmp-nvim-lsp # completion source - LSP
+      blink-cmp
+      blink-compat
       cmp-nvim-lua # completion source - vim.X lua api
-      cmp-buffer
-      cmp-path
-      cmp-cmdline
       cmp-cmdline-history
       cmp-scss
-      cmp-vimtex
 
       (pkgs.vimPlugins.nvim-treesitter.withPlugins (
         p: with p; [

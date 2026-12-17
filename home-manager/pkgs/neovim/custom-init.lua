@@ -912,26 +912,6 @@ autocmd("FileType", {
 })
 
 -- completion
-local cmp = require("cmp")
-local insert_completion_mapping = cmp.mapping.preset.insert({
-  ["<C-Space>"] = cmp.mapping.complete(), -- open menu if not already there
-  ["<CR>"] = cmp.mapping.confirm({ select = true }), -- accept first option/selected option
-  ["<Down>"] = cmp.mapping.select_next_item(),
-  ["<Up>"] = cmp.mapping.select_prev_item(),
-  ["<C-n>"] = cmp.mapping.select_next_item(),
-  ["<C-p>"] = cmp.mapping.select_prev_item(),
-  -- <C-y>: accept selected option
-  -- <C-e>: close menu
-})
-local cmdline_completion_mapping = cmp.mapping.preset.cmdline({
-  ["<C-z>"] = cmp.config.disable,
-  ["<S-Tab>"] = cmp.config.disable,
-  -- keep the C-n and C-p mappings and C-e to close
-  ["<Tab>"] = { c = cmp.mapping.confirm({ select = true }) }, -- same as insert mode <cr>
-  ["<C-y>"] = { c = cmp.mapping.confirm({ select = true }) }, -- same as insert mode <cr>
-  ["<C-e>"] = { c = cmp.mapping.disable }, -- conflicts w/ emacs-style <End>
-  ["<cr>"] = { c = cmp.mapping.confirm({ select = false }) }, -- NOT same as insert mode
-})
 local global_snippets = {
   { trigger = "sheb", body = "#!/usr/bin/env $0" },
   {
@@ -1033,83 +1013,96 @@ local custom_snippets = {
   },
 }
 
-cmp.register_source("custom_snippets", u.custom_cmp_snippets(global_snippets, custom_snippets))
-cmp.setup({
-  snippet = {
-    expand = function(args)
-      vim.snippet.expand(args.body)
-    end,
+require("nvim-autopairs").setup()
+
+local function get_mini_icon(ctx)
+  if ctx.source_name == "Path" then
+    local is_unknown_type =
+      vim.tbl_contains({ "link", "socket", "fifo", "char", "block", "unknown" }, ctx.item.data.type)
+    local mini_icon, mini_hl, _ =
+      require("mini.icons").get(is_unknown_type and "os" or ctx.item.data.type, is_unknown_type and "" or ctx.label)
+    if mini_icon then
+      return mini_icon, mini_hl
+    end
+  end
+  local mini_icon, mini_hl, _ = require("mini.icons").get("lsp", ctx.kind)
+  return mini_icon, mini_hl
+end
+
+require("blink.cmp").setup({
+  completion = {
+    accept = { dot_repeat = false },
+    list = { max_items = 50 },
+    menu = {
+      scrollbar = false,
+      draw = {
+        treesitter = { "lsp" },
+        columns = {
+          { "label" },
+          { "kind_icon", "kind", "source_name", gap = 1 },
+        },
+        components = {
+          label = { width = { max = 60, fill = false } },
+          source_name = { width = { max = 10 } },
+          kind_icon = {
+            width = { max = 3 },
+            text = function(ctx)
+              local kind_icon, _ = get_mini_icon(ctx)
+              return kind_icon
+            end,
+            highlight = function(ctx)
+              local _, hl = get_mini_icon(ctx)
+              return hl
+            end,
+          },
+          kind = {
+            highlight = function(ctx)
+              local _, hl = get_mini_icon(ctx)
+              return hl
+            end,
+          },
+        },
+      },
+    },
   },
-  sources = cmp.config.sources({
-    { name = "custom_snippets" },
-    { name = "vimtex" },
-    { name = "nvim_lsp" },
-    { name = "nvim_lua" },
-    { name = "buffer" },
-    { name = "path" }, -- useful for markdown links etc
-    { name = "scss", option = { folders = { "src/styles" } } },
-  }),
-  window = { completion = cmp.config.window.bordered() },
-  mapping = insert_completion_mapping,
-  formatting = {
-    format = function(entry, vim_item)
-      -- concatenate icon with type
-      local icon, hl, _ = MiniIcons.get("lsp", vim_item.kind)
-      vim_item.kind = string.format("%s %s", icon, vim_item.kind)
-      vim_item.kind_hl_group = hl
-      -- Source
-      vim_item.menu = ({
-        vimtex = "[VimTeX]" .. (vim_item.menu ~= nil and vim_item.menu or ""),
-        buffer = "[Buffer]",
-        nvim_lsp = "[LSP]",
-        luasnip = "[LuaSnip]",
-        nvim_lua = "[Lua]",
-        latex_symbols = "[LaTeX]",
-      })[entry.source.name]
-      return vim_item
-    end,
+  keymap = {
+    preset = "none",
+    ["<CR>"] = { "select_and_accept", "fallback" }, -- accept first option/selected option
+    ["<Down>"] = { "select_next", "fallback" },
+    ["<Up>"] = { "select_prev", "fallback" },
+    ["<C-n>"] = { "select_next", "fallback_to_mappings" },
+    ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
+    ["<C-b>"] = { "scroll_documentation_up", "fallback" },
+    ["<C-f>"] = { "scroll_documentation_down", "fallback" },
+    ["<Tab>"] = { "snippet_forward", "fallback" },
+    ["<S-Tab>"] = { "snippet_backward", "fallback" },
   },
-  sorting = {
-    comparators = {
-      cmp.config.compare.offset, -- smaller offset -> higher ranking
-      cmp.config.compare.exact, -- exact matches ?
-      cmp.config.compare.scopes, -- locals above globals
-      cmp.config.compare.score, -- higher score ??
-      function(entry1, entry2)
-        -- sort items starting w/ __ later in the list
-        -- https://github.com/lukas-reineke/cmp-under-comparator/blob/master/lua/cmp-under-comparator/init.lua
-        local _, entry1_under = entry1.completion_item.label:find("^_+")
-        local _, entry2_under = entry2.completion_item.label:find("^_+")
-        entry1_under = entry1_under or 0
-        entry2_under = entry2_under or 0
-        if entry1_under > entry2_under then
-          return false
-        elseif entry1_under < entry2_under then
-          return true
-        end
-      end,
-      cmp.config.compare.recently_used,
-      cmp.config.compare.locality, -- used near cursor
-      cmp.config.compare.kind, -- sort by LSP kind ?
-      cmp.config.compare.sort_text, -- alphabetical
-      cmp.config.compare.length, -- short items first
-      cmp.config.compare.order, -- smaller id ??
+  sources = {
+    default = { "lsp", "nvim_lua", "buffer", "snippets", "path", "omni" },
+    providers = {
+      lsp = { fallbacks = {}, score_offset = 2 }, -- always show buffer source
+      nvim_lua = { name = "nvim_lua", module = "blink.compat.source" },
+      cmdline_history = { opts = { cmp_name = "cmdline_history" }, name = "history", module = "blink.compat.source" },
+      -- scss = { name = "scss", module = "blink.compat.source", opts = { folders = { "src/styles" } } },
+    },
+  },
+  cmdline = {
+    sources = { "buffer", "cmdline", "cmdline_history", "path" },
+    completion = { menu = { auto_show = true }, list = { selection = { preselect = false } } },
+    keymap = {
+      preset = "none",
+      ["<Tab>"] = { "accept", "fallback" }, -- accept first option/selected option
+      ["<CR>"] = { "accept", "fallback" }, -- accept first option/selected option
+      ["<C-n>"] = { "select_next", "fallback" },
+      ["<C-p>"] = { "select_prev", "fallback" },
     },
   },
 })
-cmp.setup.cmdline(":", {
-  mapping = cmdline_completion_mapping,
-  sources = { { name = "path" }, { name = "cmdline" }, { name = "cmdline_history" } },
-  matching = { disallow_symbol_nonprefix_matching = false },
-})
-cmp.setup.cmdline({ "/", "?" }, {
-  -- Use buffer source for '/' and '?' searches
-  mapping = cmdline_completion_mapping,
-  sources = { { name = "buffer" }, { name = "cmdline_history" } },
-})
-
-require("nvim-autopairs").setup()
-cmp.event:on("confirm_done", require("nvim-autopairs.completion.cmp").on_confirm_done()) -- add brackets after fn names
+vim.api.nvim_set_hl(0, "BlinkCmpMenu", { link = "NormalFloat" })
+vim.api.nvim_set_hl(0, "BlinkCmpMenuSelection", { link = "StatusLine" })
+vim.api.nvim_set_hl(0, "BlinkCmpLabel", { link = "NormalFloat" })
+vim.api.nvim_set_hl(0, "BlinkCmpLabelDetail", { link = "BlinkCmpSource" })
+vim.api.nvim_set_hl(0, "BlinkCmpSource", { link = "LineNr" })
 
 -- formatting
 local conform = require("conform")
@@ -1244,7 +1237,8 @@ vim.keymap.set("n", "z2", function()
 end, { desc = "Fold level 2+" })
 
 -- lsp
-local capabilities = require("cmp_nvim_lsp").default_capabilities() -- from nvim-cmp
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+capabilities = vim.tbl_deep_extend("force", capabilities, require("blink.cmp").get_lsp_capabilities({}, false))
 capabilities.textDocument.completion.completionItem.snippetSupport = true
 capabilities.textDocument.foldingRange = {
   dynamicRegistration = false,
