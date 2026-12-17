@@ -80,7 +80,6 @@ in
       modes-nvim # change the colour of the current line based on mode
       highlight-undo-nvim # highlight the text changed by undoing
       gitsigns-nvim # show git status of lines in the signcolumn
-      toggleterm-nvim # manage terminal windows
       comment-nvim # fancy comment functionality
       yanky-nvim # clipboard functions
       sqlite-lua # for yanky

@@ -202,6 +202,10 @@ vim.keymap.set("n", "z0", "zR", { desc = "Open all folds" }) -- default `zR`
 -- join lines - but from previous
 vim.keymap.set("n", "<leader>J", "kddpkJ", { desc = "Append previous line to this one" })
 
+-- terminals
+vim.keymap.set({ "t" }, "<Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+vim.keymap.set({ "n" }, "<leader>tt", "<cmd>split<cr><cmd>terminal<cr>i", { desc = "Open terminal" })
+
 ----------------------------------------------------------------------
 --                         General Plugins                          --
 ----------------------------------------------------------------------
@@ -470,19 +474,6 @@ require("yanky").setup({
   },
 })
 vim.keymap.set("n", "<leader>P", "<cmd>YankyRingHistory<cr>", { desc = "Yank history" })
-
--- terminals
-require("toggleterm").setup()
-local toggleterminal = require("toggleterm.terminal").Terminal
-local shell = toggleterminal:new({ cmd = vim.o.shell })
-local lazygit = toggleterminal:new({ cmd = "lazygit", dir = "git_dir", direction = "float", close_on_exit = true })
-vim.keymap.set({ "t" }, "<Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" }) -- causes problems w/ lazygit
-vim.keymap.set({ "n" }, "<leader>tt", function()
-  shell:toggle()
-end, { desc = "Open terminal" })
-vim.keymap.set({ "n" }, "<leader>gg", function()
-  lazygit:toggle()
-end, { desc = "Open lazygit" })
 
 -- yazi integration
 vim.keymap.set({ "n" }, "<leader>yy", "<cmd>Yazi<cr>", { desc = "Open yazi at current file" })
