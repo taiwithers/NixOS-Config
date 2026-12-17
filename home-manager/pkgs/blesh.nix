@@ -62,9 +62,12 @@
       # -c binds to a shell command
       # -x binds to run an editing function
       # -f binds to run a widget
-      ble-bind -x 'C-c' 'toggle-comment'
-      ble-bind -x 'C-s' 'toggle-sudo'
-      ble-bind -f 'C-g' 'insert-last-argument'
+      ble-bind -m vi_imap -x 'C-c' 'toggle-comment'
+      ble-bind -m vi_nmap -x 'C-c' 'toggle-comment'
+      ble-bind -m vi_imap -x 'C-s' 'toggle-sudo'
+      ble-bind -m vi_nmap -x 'C-s' 'toggle-sudo'
+      ble-bind -m vi_imap -f 'C-g' 'insert-last-argument'
+      ble-bind -m vi_nmap -f 'C-g' 'insert-last-argument'
 
       # open in editor, then execute
       ble-bind -m vi_nmap -f 'C-x C-x' 'vi-command/edit-and-execute-command'
@@ -97,6 +100,9 @@
     ble-import -d integration/fzf-completion
     ble-import -d integration/fzf-key-bindings
     ble-import -d integration/fzf-menu
+
+    bleopt edit_magic_accept=verify-syntax:sabbrev
+    ble-sabbrev help='--help 2>&1 | bat --language=help --style=plain'
 
     bleopt prompt_eol_mark="" # Disable EOF marker like "[ble: EOF]"
     bleopt exec_errexit_mark= # Disable error exit marker like "[ble: exit %d]"
