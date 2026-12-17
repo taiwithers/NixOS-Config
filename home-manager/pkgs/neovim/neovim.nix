@@ -31,7 +31,6 @@ in
       basedpyright
       astro-language-server
       typescript
-      typescript-language-server
       mdx-language-server
       gcc13 # don't let project-specific gccs take over, not sure if this works
       ruff
@@ -40,6 +39,7 @@ in
       gh-actions-language-server
       rust-analyzer
       ty
+      vtsls
 
       # formatters
       nixfmt

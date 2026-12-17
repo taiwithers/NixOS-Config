@@ -1400,8 +1400,8 @@ vim.lsp.config["css-ls"] = {
   cmd = { "vscode-css-language-server", "--stdio" },
   settings = { css = { validate = true }, scss = { validate = true } },
 }
-vim.lsp.config["ts-ls"] = {
-  cmd = { "typescript-language-server", "--stdio" },
+vim.lsp.config["vtsls"] = {
+  cmd = { "vtsls", "--stdio" },
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   init_options = { hostInfo = "neovim" },
   root_markers = lsp_root_markers({ "package.json", "tsconfig.json" }),
@@ -1519,7 +1519,7 @@ local function start_lsp()
     -- "basedpyright",
     "css-ls",
     "astro-ls",
-    "ts-ls",
+    "vtsls",
     "mdx-ls",
     "bash-ls",
     "ruff",
