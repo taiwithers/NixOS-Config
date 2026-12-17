@@ -289,6 +289,11 @@ require("which-key").setup({
 })
 require("which-key").add({
   { "gr", group = "LSP" },
+  { "ys", group = "Surround" },
+  { "cs", group = "Change Surrounding" },
+  { "ds", group = "Delete Surrounding" },
+  { "]", group = "Next" },
+  { "[", group = "Previous" },
   { "<leader>f", group = "Find" },
   { "<leader>g", group = "Git" },
   { "<leader>w", group = "Special [W]indows" },
@@ -388,6 +393,7 @@ fzf_lua.setup({
 })
 fzf_lua.register_ui_select(function(_, items)
   -- auto-calculate the height of the ui.select window based on number of entries
+  -- see also: lazyvim's more complicated version https://github.com/LazyVim/LazyVim/blob/855de2264b7522ee0946c75127acc2ddca674e1b/lua/lazyvim/plugins/extras/editor/fzf.lua#L112
   local min_h, max_h = 0.15, 0.70
   local h = (#items + 4) / vim.o.lines
   if h < min_h then
