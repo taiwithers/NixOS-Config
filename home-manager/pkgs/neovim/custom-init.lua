@@ -989,6 +989,51 @@ local custom_snippets = {
   { ft = { "bash", "sh" }, trigger = "while", body = "while [[ ${1:condition} ]]; do\n\t${0}\ndone\n" },
   { ft = { "bash", "sh" }, trigger = "function", body = "${1:name} ()\n{\n\t${0}\n}" },
   { ft = { "bash", "sh" }, trigger = "set", body = "set -euo pipefail" },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "event",
+    body = "${1:document}.addEventListener('${2:event}', ${3:ev} => {\n\t${0}\n})",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "forEach",
+    body = "${1:iterable}.forEach((${2:item}) => {\n\t${0}\n})",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "map",
+    body = "${1:iterable}.map((${2:item}) => {\n\t${0}\n})",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "filter",
+    body = "${1:iterable}.filter((${2:item}) => {\n\t${0}\n})",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "try/catch",
+    body = "try {\n\t${0}\n} catch (${1:err}) {\n\t\n}",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "function",
+    body = "function ${1:name} (${2:arguments}) {\n\t${0}\n}",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "ternary assignment",
+    body = "const ${0} = ${1:cond} ? ${2:true} : ${3:false}",
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "ifelse",
+    body = { "if (${1:condition}) {", "\t$2", "}", "else if (${3:alternate}) {", "\t$4", "}", "else {", "\t$0", "}" },
+  },
+  {
+    ft = { "javascript", "typescript", "astro" },
+    trigger = "switch case",
+    body = { "switch (${1:key}) {", "\tcase ${2:value}:", "\t\t$0", "\t\tbreak;", "", "\tdefault:", "\t\tbreak;", "}" },
+  },
 }
 
 cmp.register_source("custom_snippets", u.custom_cmp_snippets(global_snippets, custom_snippets))

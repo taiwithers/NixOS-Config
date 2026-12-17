@@ -117,11 +117,15 @@ function M.custom_cmp_snippets(global_snippets, ft_snippets)
     local bufnr = vim.api.nvim_get_current_buf()
     if not cache[bufnr] then
       local completion_items = vim.tbl_map(function(s)
+        local insertText = s.body
+        if type(s.body) == "table" then
+          insertText = vim.iter(s.body):join("\n")
+        end
         local item = {
           word = s.trigger,
           label = s.trigger,
           kind = vim.lsp.protocol.CompletionItemKind.Snippet,
-          insertText = s.body,
+          insertText = insertText,
           insertTextFormat = vim.lsp.protocol.InsertTextFormat.Snippet,
         }
         return item
