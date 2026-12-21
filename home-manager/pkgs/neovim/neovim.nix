@@ -105,6 +105,7 @@ in
       headhunter-nvim # keymaps for git conflicts
       vimtex # latex keymaps
       nvim-autopairs
+      nvim-scissors # snippet editing
 
       # completion and sources
       blink-cmp
@@ -181,6 +182,7 @@ in
     vim.g.tsdk = "${pkgs.typescript}/lib/node_modules/typescript/lib"
     vim.g.prettier_plugin_jinja = "${pkgs.prettier-plugin-jinja-template}/lib/index.js"
     vim.g.nixpkgs_expr = 'import (builtins.getFlake "${config.common.nixConfigDirectory}").inputs.nixpkgs {}'
+    vim.g.nvim_config_dir = "${config.common.nixConfigDirectory}/home-manager/pkgs/neovim/"
   '';
 
   xdg.configFile."nvim/lua/wsl-clipboard.lua" = pkgs.lib.mkIf config.common.wsl {

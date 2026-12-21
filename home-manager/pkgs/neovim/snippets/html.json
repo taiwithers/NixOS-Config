@@ -1,0 +1,43 @@
+{
+  "doctype": {
+    "body": [
+      "<!doctype html>",
+      "<html lang=\"en\">",
+      "    <head>",
+      "        <meta charset=\"UTF-8\">",
+      "        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "        <title>${1:Document}</title>",
+      "    </head>",
+      "    <body>",
+      "        $0",
+      "    </body>",
+      "</html>"
+    ],
+    "prefix": "doctype"
+  },
+  "stylesheet": {
+    "body": "<link rel=\"stylesheet\" href=\"$0\"/>",
+    "prefix": [
+      "stylesheet",
+      "link stylesheet"
+    ]
+  },
+  "table": {
+    "body": [
+      "<table>",
+      "    <caption>${1:Caption}</caption>",
+      "    <thead>",
+      "        <tr>",
+      "            <th>${2:Header Cell}</th>",
+      "        </tr>",
+      "    </thead>",
+      "    <tbody>",
+      "        <tr>",
+      "            <td>${3:Body Cell}</td>",
+      "        </tr>",
+      "    </tbody>",
+      "</table>"
+    ],
+    "prefix": "table"
+  }
+}

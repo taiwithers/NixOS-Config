@@ -1,0 +1,17 @@
+{
+  "margin-all-sides + padding-all-sides": {
+    "body": "${1|padding,margin|}: ${2:top} ${3:right} ${4:bottom} ${5:left};",
+    "prefix": [
+      "margin-all-sides",
+      "padding-all-sides"
+    ]
+  },
+  "media": {
+    "body": [
+      "@media screen and (${1:max-width: 300px}) {",
+      "    $0",
+      "}"
+    ],
+    "prefix": "media"
+  }
+}

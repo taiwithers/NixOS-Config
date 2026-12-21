@@ -1,0 +1,48 @@
+{
+  "for loop": {
+    "body": [
+      "{% for ${1:item} in ${2:iterable} %}",
+      "  $0",
+      "{% endfor %}"
+    ],
+    "prefix": "for"
+  },
+  "if": {
+    "body": [
+      "{% if ${1:test} %}",
+      "  $0",
+      "{% elif ${2:next_test} %}",
+      "  $3",
+      "{% else %}",
+      "  $4",
+      "{% endif %}"
+    ],
+    "prefix": "if"
+  },
+  "include": {
+    "body": "{% include \"$0\" %}",
+    "prefix": "include"
+  },
+  "macro": {
+    "body": [
+      "{% macro ${1:name}(${2:args}) -%}",
+      "  $0",
+      "{%- endmacro %}"
+    ],
+    "prefix": "macro"
+  },
+  "set-block": {
+    "body": [
+      "{% set ${1:lhs} %}",
+      "  $0",
+      "{% endset %}"
+    ],
+    "prefix": "set",
+    "description": "multiline"
+  },
+  "set-line": {
+    "body": "{% set ${1:lhs} = $0 %}",
+    "prefix": "set",
+    "description": "single line"
+  }
+}

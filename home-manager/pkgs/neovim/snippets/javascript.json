@@ -1,0 +1,66 @@
+{
+  "addEventListener": {
+    "body": "${1:document}.addEventListener('${2:event}', ${3:ev} => ${0})",
+    "prefix": "addEventListener"
+  },
+  "filter": {
+    "body": "${1:iterable}.filter((${2:item}) => ${0})",
+    "prefix": "filter"
+  },
+  "forEach": {
+    "body": "${1:iterable}.forEach((${2:item}) => ${0})",
+    "prefix": "forEach"
+  },
+  "function": {
+    "body": [
+      "function ${1:name} (${2:arguments}) {",
+      "  ${0}",
+      "}"
+    ],
+    "prefix": "function"
+  },
+  "if-else": {
+    "body": [
+      "if (${1:condition}) {",
+      "  $2",
+      "} else if (${3:alternate}) {",
+      "  $4",
+      "} else {",
+      "  $0",
+      "}"
+    ],
+    "prefix": "if-else"
+  },
+  "map": {
+    "body": "${1:iterable}.map((${2:item}) => ${0})",
+    "prefix": "map"
+  },
+  "switch/case": {
+    "body": [
+      "switch (${1:key}) {",
+      "  case ${2:match}:",
+      "    $0",
+      "    break;",
+      "",
+      "  default:",
+      "    $3",
+      "    break;",
+      "}"
+    ],
+    "prefix": "switch/case"
+  },
+  "ternary assignment": {
+    "body": "const ${0} = ${1:cond} ? ${2:true} : ${3:false}",
+    "prefix": "ternary assignment"
+  },
+  "try/catch": {
+    "body": [
+      "try {",
+      "  ${0}",
+      "} catch (${1:err}) {",
+      "",
+      "}"
+    ],
+    "prefix": "try/catch"
+  }
+}

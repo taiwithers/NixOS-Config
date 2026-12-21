@@ -177,14 +177,6 @@ vim.keymap.set("x", ">", ">gv", { desc = "Indent" })
 vim.keymap.set("v", "<leader>r", ":!fmt -w80<cr>", { desc = "Wrap selection to 80 characters" })
 vim.keymap.set("n", "<leader>R", "<C-v>:!fmt -w80<cr>", { desc = "Wrap line to 80 characters" })
 
--- jump through snippet regions like the completion list
-vim.keymap.set({ "i", "s" }, "<c-n>", function()
-  return vim.snippet.active({ direction = 1 }) and vim.snippet.jump(1)
-end, { desc = "Jump to next snippet region" })
-vim.keymap.set({ "i", "s" }, "<c-p>", function()
-  return vim.snippet.active({ direction = -1 }) and vim.snippet.jump(-1)
-end, { desc = "Jump to previous snippet region" })
-
 -- skip rare words in spellcheck
 vim.keymap.set("n", "]s", "]S", { desc = "Next misspelling" })
 vim.keymap.set("n", "[s", "[S", { desc = "Previous misspelling" })
@@ -805,106 +797,16 @@ autocmd("FileType", {
 })
 
 -- completion
-local global_snippets = {
-  { trigger = "sheb", body = "#!/usr/bin/env $0" },
-  {
-    trigger = "lipsum",
-    body = "Lorem ipsum dolor sit amet, officia excepteur ex fugiat reprehenderit enim labore culpa sint ad nisi Lorem pariatur mollit ex esse exercitation amet. Nisi anim cupidatat excepteur officia. Reprehenderit nostrud nostrud ipsum Lorem est aliquip amet voluptate voluptate dolor minim nulla est proident. Nostrud officia pariatur ut officia. Sit irure elit esse ea nulla sunt ex occaecat reprehenderit commodo officia dolor Lorem duis laboris cupidatat officia voluptate. Culpa proident adipisicing id nulla nisi laboris ex in Lorem sunt duis officia eiusmod. Aliqua reprehenderit commodo ex non excepteur duis sunt velit enim. Voluptate laboris sint cupidatat ullamco ut ea consectetur et est culpa et culpa duis.",
-  },
-}
-local custom_snippets = {
-  { ft = { "python" }, trigger = "def", body = "def ${1:name}(${2:args})->${3:None}:\n\t$0" },
-  { ft = { "python" }, trigger = "main", body = "def main()->None:\n\t$0" },
-  { ft = { "python" }, trigger = "ifmain", body = 'if __name__ == "__main__":\n\t${1:main()}' },
-  { ft = { "python" }, trigger = "match", body = "match ${1:test}:\n\tcase ${2:result}:\n\t\t$0" },
-  { ft = { "python" }, trigger = "multiline", body = '"""$0"""' },
-  { ft = { "python" }, trigger = "from...import", body = "from ${1:pathlib} import ${2:Path}" },
-  { ft = { "html", "jinja", "astro" }, trigger = "stylesheet", body = '<link rel="stylesheet" href="$0"/>' },
-  {
-    ft = { "html", "jinja", "astro" },
-    trigger = "doctype",
-    body = '<!doctype html>\n<html lang="en">\n\t<head>\n\t\t<meta charset="UTF-8">\n\t\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\n\t\t<title>${1:Document}</title>\n\t</head>\n\t<body>\n\t\t$0\n\t</body>\n</html>',
-  },
-  {
-    ft = { "html", "astro", "markdown" },
-    trigger = "table",
-    body = "<table>\n\t<caption>${1:Caption}</caption>\n\t<thead>\n\t\t<tr>\n\t\t\t<th>${2:Header Cell}</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td>${3:Body Cell}</td>\n\t\t</tr>\n\t</tbody></table>",
-  },
-  {
-    ft = { "css", "scss", "astro" },
-    trigger = "media",
-    body = "@media screen and (${1:max-width: 300px}) {\n\t$0\n}",
-  },
-  {
-    ft = { "css", "scss", "astro" },
-    trigger = "margin-padding-all-sides",
-    body = "${1|padding,margin|}: ${2:top} ${3:right} ${4:bottom} ${5:left};",
-  },
-  {
-    ft = { "lua" },
-    trigger = "keymap",
-    body = 'vim.keymap.set({"${1:n}"}, "${2:<leader>}", ${3:rhs}, { desc = "${4:description}" })',
-  },
-  { ft = { "jinja" }, trigger = "for", body = "{% for ${1:item} in ${2:iterable} %}\n\t$0\n{% endfor %}" },
-  {
-    ft = { "jinja" },
-    trigger = "if",
-    body = "{% if ${1:test} %}\n\t$0\n{% elif ${2:next_test} %}\n\t$3\n{% else %}\n\t$4\n{% endif %}",
-  },
-  { ft = { "jinja" }, trigger = "macro", body = "{% macro ${1:name}(${2:args}) -%}\n\t$0\n{%- endmacro %}" },
-  { ft = { "jinja" }, trigger = "set-line", body = "{% set ${1:lhs} = $0 %}" },
-  { ft = { "jinja" }, trigger = "set-block", body = "{% set ${1:lhs} %}\n\t$0\n{% endset %}" },
-  { ft = { "jinja" }, trigger = "include", body = '{% include "$0" %}' },
-  { ft = { "bash", "sh" }, trigger = "if", body = "if [[ ${1:condition} ]]; then\n\t${0}\nfi" },
-  { ft = { "bash", "sh" }, trigger = "while", body = "while [[ ${1:condition} ]]; do\n\t${0}\ndone\n" },
-  { ft = { "bash", "sh" }, trigger = "function", body = "${1:name} ()\n{\n\t${0}\n}" },
-  { ft = { "bash", "sh" }, trigger = "set", body = "set -euo pipefail" },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "event",
-    body = "${1:document}.addEventListener('${2:event}', ${3:ev} => {\n\t${0}\n})",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "forEach",
-    body = "${1:iterable}.forEach((${2:item}) => {\n\t${0}\n})",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "map",
-    body = "${1:iterable}.map((${2:item}) => {\n\t${0}\n})",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "filter",
-    body = "${1:iterable}.filter((${2:item}) => {\n\t${0}\n})",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "try/catch",
-    body = "try {\n\t${0}\n} catch (${1:err}) {\n\t\n}",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "function",
-    body = "function ${1:name} (${2:arguments}) {\n\t${0}\n}",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "ternary assignment",
-    body = "const ${0} = ${1:cond} ? ${2:true} : ${3:false}",
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "ifelse",
-    body = { "if (${1:condition}) {", "\t$2", "}", "else if (${3:alternate}) {", "\t$4", "}", "else {", "\t$0", "}" },
-  },
-  {
-    ft = { "javascript", "typescript", "astro" },
-    trigger = "switch case",
-    body = { "switch (${1:key}) {", "\tcase ${2:value}:", "\t\t$0", "\t\tbreak;", "", "\tdefault:", "\t\tbreak;", "}" },
-  },
-}
+require("scissors").setup({
+  snippetDir = vim.g.nvim_config_dir .. "snippets/",
+})
+vim.keymap.set({ "n" }, "<leader>Se", require("scissors").editSnippet, { desc = "[E]dit a snippet for this filetype" })
+vim.keymap.set(
+  { "n", "x" },
+  "<leader>Sa",
+  require("scissors").addNewSnippet,
+  { desc = "[A]dd snippet for this filetype" }
+)
 
 require("nvim-autopairs").setup()
 
@@ -935,7 +837,16 @@ require("blink.cmp").setup({
           { "kind_icon", "kind", "source_name", gap = 1 },
         },
         components = {
-          label = { width = { max = 60, fill = false } },
+          label = {
+            width = { max = 60, fill = false },
+            text = function(ctx)
+              if ctx.source_name == "Snippets" and (ctx.label_description .. "~" ~= ctx.label) then
+                -- add the snippet description (if present) in the label section
+                return ctx.label .. ctx.label_detail .. string.format(" (%s)", ctx.label_description)
+              end
+              return ctx.label .. ctx.label_detail
+            end,
+          },
           source_name = { width = { max = 10 } },
           kind_icon = {
             width = { max = 3 },
@@ -963,8 +874,8 @@ require("blink.cmp").setup({
     ["<CR>"] = { "select_and_accept", "fallback" }, -- accept first option/selected option
     ["<Down>"] = { "select_next", "fallback" },
     ["<Up>"] = { "select_prev", "fallback" },
-    ["<C-n>"] = { "select_next", "fallback_to_mappings" },
-    ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
+    ["<C-n>"] = { "select_next", "snippet_forward", "fallback" },
+    ["<C-p>"] = { "select_prev", "snippet_backward", "fallback" },
     ["<C-b>"] = { "scroll_documentation_up", "fallback" },
     ["<C-f>"] = { "scroll_documentation_down", "fallback" },
     ["<Tab>"] = { "snippet_forward", "fallback" },
@@ -976,6 +887,10 @@ require("blink.cmp").setup({
       lsp = { fallbacks = {}, score_offset = 2 }, -- always show buffer source
       nvim_lua = { name = "nvim_lua", module = "blink.compat.source" },
       cmdline_history = { opts = { cmp_name = "cmdline_history" }, name = "history", module = "blink.compat.source" },
+      snippets = {
+        opts = { search_paths = { vim.g.nvim_config_dir .. "snippets/" }, use_label_description = true },
+        score_offset = 2,
+      },
       -- scss = { name = "scss", module = "blink.compat.source", opts = { folders = { "src/styles" } } },
     },
   },

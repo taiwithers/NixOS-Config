@@ -1,0 +1,42 @@
+{
+  "def main + main": {
+    "body": [
+      "def main()->None:",
+      "    $0"
+    ],
+    "prefix": [
+      "def main",
+      "main"
+    ]
+  },
+  "from...import": {
+    "body": "from ${1:pathlib} import ${2:Path}",
+    "prefix": "from...import"
+  },
+  "function def": {
+    "body": [
+      "def ${1:name}(${2:args})->${3:None}:",
+      "    $0"
+    ],
+    "prefix": "def"
+  },
+  "ifmain": {
+    "body": [
+      "if __name__ == \"__main__\":",
+      "    ${1:main()}"
+    ],
+    "prefix": "ifmain"
+  },
+  "match case": {
+    "body": [
+      "match ${1:test}:",
+      "    case ${2:result}:",
+      "        $0"
+    ],
+    "prefix": "match case"
+  },
+  "multiline string": {
+    "body": "\"\"\"$0\"\"\"",
+    "prefix": "multiline string"
+  }
+}
