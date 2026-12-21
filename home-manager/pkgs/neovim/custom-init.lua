@@ -342,7 +342,7 @@ fzf_lua.setup({
     height = 0.5,
     row = 0.5,
     col = 0.5,
-    preview = { vertical = "up:60%", scrollbar = false },
+    preview = { vertical = "down:70%", scrollbar = false },
   },
   oldfiles = { include_current_session = true },
   previewers = {
@@ -421,7 +421,7 @@ require("yanky").setup({
     end,
   },
 })
-vim.keymap.set("n", "<leader>P", "<cmd>YankyRingHistory<cr>", { desc = "Yank history" })
+vim.keymap.set({ "n", "x" }, "<leader>P", "<cmd>YankyRingHistory<cr>", { desc = "Yank history" })
 
 -- yazi integration
 vim.keymap.set({ "n" }, "<leader>yy", "<cmd>Yazi<cr>", { desc = "Open yazi at current file" })
@@ -481,7 +481,7 @@ require("colorizer").setup({
 
 -- style the command line and notifications
 -- one day replace w/ stuff like mini.notify and ui2
--- issues: "buffer saved" messages, repeated notifs when moving through search results, cmdline/search completion window positioning
+-- issues: "buffer saved" messages, repeated notifs when moving through search results, cmdline/search completion window positioning (w/ nvim-cmp)
 require("noice").setup({
   presets = {
     long_message_to_split = true,
@@ -506,7 +506,6 @@ require("noice").setup({
     override = {
       ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
       ["vim.lsp.util.stylize_markdown"] = true,
-      ["cmp.entry.get_documentation"] = true,
     },
   },
 })
@@ -652,14 +651,11 @@ vim.keymap.set(
   { silent = true, desc = "Add surrounding pair around visual selection" }
 )
 
--- comment with ctrl /
+-- comments
 require("Comment.ft").set("mdx", { "{/*%s*/}", "{/**%s**/}" })
 -- Comment.nvim uses the earlier part of the dotted filetype first, so  HTML-style commentstrings will always win out over Jinja style
 -- Might be possible to make some buffer-local change where if the filetype ends with Jinja, use the Jinja commentstring
 require("Comment.ft").set("jinja", "{#%s#}")
-local toggle_comment = require("Comment.api").toggle.linewise.current
-vim.keymap.set("n", "<C-_>", toggle_comment, { desc = "Toggle comment", remap = true })
-vim.keymap.set("i", "<C-_>", toggle_comment, { desc = "Toggle comment" })
 
 -- fix commenting in react files
 require("ts_context_commentstring").setup({
@@ -912,7 +908,7 @@ local custom_snippets = {
 
 require("nvim-autopairs").setup()
 
-local function get_mini_icon(ctx)
+local function get_completion_item_icon(ctx)
   if ctx.source_name == "Path" then
     local is_unknown_type =
       vim.tbl_contains({ "link", "socket", "fifo", "char", "block", "unknown" }, ctx.item.data.type)
@@ -944,17 +940,17 @@ require("blink.cmp").setup({
           kind_icon = {
             width = { max = 3 },
             text = function(ctx)
-              local kind_icon, _ = get_mini_icon(ctx)
+              local kind_icon, _ = get_completion_item_icon(ctx)
               return kind_icon
             end,
             highlight = function(ctx)
-              local _, hl = get_mini_icon(ctx)
+              local _, hl = get_completion_item_icon(ctx)
               return hl
             end,
           },
           kind = {
             highlight = function(ctx)
-              local _, hl = get_mini_icon(ctx)
+              local _, hl = get_completion_item_icon(ctx)
               return hl
             end,
           },
@@ -1238,7 +1234,6 @@ vim.lsp.config["ruff"] = {
     },
   },
 }
-
 vim.lsp.config["ty"] = {
   cmd = { "ty", "server" },
   filetypes = { "python" },
