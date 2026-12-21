@@ -72,6 +72,128 @@ function M.diagnostic_jump(count_multiplier)
   })
 end
 
+function M.fzf_files_from_git_or_cwd(opts)
+  -- https://github.com/ibhagwan/fzf-lua/issues/140#issuecomment-920966786
+  if not opts then
+    opts = {}
+  end
+  opts.cwd = require("fzf-lua.path").git_root(vim.loop.cwd(), true) or vim.loop.cwd()
+  opts.fzf_cli_args = ('--header="cwd = %s"'):format(vim.fn.shellescape(opts.cwd))
+  require("fzf-lua").files(opts)
+end
+
+function M.fzf_live_grep_from_project_git_root()
+  local opts = {}
+  if M.is_git_repo() then
+    opts = { cwd = M.get_git_root() }
+  end
+  require("fzf-lua").live_grep(opts)
+end
+
+local function fzf_exec_wrapper(lines, opts)
+  local max_length = 0
+  for _, line in ipairs(lines) do
+    if string.len(line) > max_length then
+      max_length = string.len(line)
+    end
+  end
+
+  local default_opts = { winopts = { width = max_length + 11, height = #lines + 6 } }
+  local all_opts = vim.tbl_deep_extend("force", default_opts, opts)
+  return require("fzf-lua").fzf_exec(lines, all_opts)
+end
+
+function M.fzf_just_command()
+  local recipes = vim.fn.systemlist("just --list --explain")
+
+  if recipes[1] == "error: no justfile found" then
+    vim.notify("No justfile found", vim.log.levels.ERROR)
+    return
+  end
+
+  local window_width = string.len(recipes[1])
+
+  -- remove any with arguments
+  local valid_recipes = {}
+  for _, entry in ipairs(recipes) do
+    local recipe_name = vim.trim(vim.split(entry, "#")[1])
+    if #vim.split(recipe_name, " ") == 1 then
+      local entry_width = string.len(entry)
+      table.insert(valid_recipes, entry)
+      if entry_width > window_width then
+        window_width = entry_width
+      end
+    end
+  end
+
+  return fzf_exec_wrapper(valid_recipes, {
+    winopts = { title = "just recipes" },
+    actions = {
+      default = function(selection)
+        for _, sel in ipairs(selection) do
+          local recipe_name = vim.trim(vim.split(sel, "#")[1])
+          vim.system({ "just", recipe_name }, { text = true }, function(_)
+            vim.notify(string.format("Finished `just %s`", recipe_name), vim.log.levels.INFO)
+          end)
+        end
+      end,
+    },
+  })
+end
+
+function M.fzf_markdown_plus_commands()
+  local commands = {
+    { desc = "Create table", cmd = "lua require('markdown-plus.table.creator').create_table_interactive()" },
+    { desc = "Format table", cmd = "lua require('markdown-plus.table.format').format_table()" },
+    { desc = "Insert row below", cmd = "lua require('markdown-plus.table.manipulation').insert_row(false)" },
+    { desc = "Insert column left", cmd = "lua require('markdown-plus.table.manipulation').insert_column(true)" },
+    { desc = "Insert column right", cmd = "lua require('markdown-plus.table.manipulation').insert_column(false)" },
+    { desc = "Delete column", cmd = "lua require('markdown-plus.table.manipulation').delete_column(false)" },
+    { desc = "Duplicate column", cmd = "lua require('markdown-plus.table.manipulation').duplicate_column(false)" },
+    { desc = "Move column left", cmd = "lua require('markdown-plus.table.manipulation').move_column_left()" },
+    { desc = "Move column right", cmd = "lua require('markdown-plus.table.manipulation').move_column_right()" },
+    { desc = "Clear cell", cmd = "lua require('markdown-plus.table.manipulation').clear_cell()" },
+    { desc = "Sort by column", cmd = "lua require('markdown-plus.table.calculator').sort_by_column()" },
+    {
+      desc = "Sort by column (descending)",
+      cmd = "lua require('markdown-plus.table.calculator').sort_by_column(false)",
+    },
+  }
+
+  -- formatting function
+  local separator = "|"
+  local function format(item)
+    return string.format("%-30s %s %s", item.desc, separator, item.cmd)
+  end
+
+  -- build command table
+  local entries = {}
+  local max_length = 0
+  for _, v in pairs(commands) do
+    local entry = format(v)
+    if string.len(entry) > max_length then
+      max_length = string.len(entry)
+    end
+    table.insert(entries, entry)
+  end
+
+  -- sort and add header
+  table.sort(entries)
+  table.insert(entries, 1, format({ desc = "Description", cmd = "Command" }))
+
+  return fzf_exec_wrapper(entries, {
+    fzf_opts = { ["--header-lines"] = 1 },
+    winopts = { title = "Table Commands" },
+    actions = {
+      default = function(selection)
+        for _, sel in ipairs(selection) do
+          vim.cmd(vim.split(sel, separator)[2])
+        end
+      end,
+    },
+  })
+end
+
 ----------------------------------------------------------------------
 --                         Lualine helpers                          --
 ----------------------------------------------------------------------

@@ -403,71 +403,13 @@ fzf_lua.register_ui_select(function(_, items)
   end
   return { winopts = { height = h, width = 0.60, row = 0.40 } }
 end)
-local function find_files_from_git_or_cwd(opts)
-  -- https://github.com/ibhagwan/fzf-lua/issues/140#issuecomment-920966786
-  if not opts then
-    opts = {}
-  end
-  opts.cwd = require("fzf-lua.path").git_root(vim.loop.cwd(), true) or vim.loop.cwd()
-  opts.fzf_cli_args = ('--header="cwd = %s"'):format(vim.fn.shellescape(opts.cwd))
-  fzf_lua.files(opts)
-end
-local function live_grep_from_project_git_root()
-  local opts = {}
-  if u.is_git_repo() then
-    opts = { cwd = u.get_git_root() }
-  end
-  fzf_lua.live_grep(opts)
-end
-vim.keymap.set({ "n" }, "<leader>ff", find_files_from_git_or_cwd, { desc = "Files in project" })
+vim.keymap.set({ "n" }, "<leader>ff", u.fzf_files_from_git_or_cwd, { desc = "Files in project" })
 vim.keymap.set({ "n" }, "<leader>fo", fzf_lua.oldfiles, { desc = "Oldfiles" })
 vim.keymap.set({ "n" }, "<leader>fb", fzf_lua.buffers, { desc = "Buffers" })
 vim.keymap.set({ "n" }, "<leader>fq", fzf_lua.quickfix, { desc = "Quickfix" })
-vim.keymap.set({ "n" }, "<leader>fs", live_grep_from_project_git_root, { desc = "Grep in project" })
+vim.keymap.set({ "n" }, "<leader>fs", u.fzf_live_grep_from_project_git_root, { desc = "Grep in project" })
 vim.keymap.set({ "n" }, "<leader>fm", fzf_lua.marks, { desc = "Marks" })
-vim.keymap.set({ "n" }, "<leader>j", function()
-  local recipes = vim.fn.systemlist("just --list --explain")
-
-  if recipes[1] == "error: no justfile found" then
-    vim.notify("No justfile found", vim.log.levels.ERROR)
-    return
-  end
-
-  local window_width = string.len(recipes[1])
-
-  -- remove any with arguments
-  local valid_recipes = {}
-  for _, entry in ipairs(recipes) do
-    local recipe_name = vim.trim(vim.split(entry, "#")[1])
-    if #vim.split(recipe_name, " ") == 1 then
-      local entry_width = string.len(entry)
-      table.insert(valid_recipes, entry)
-      if entry_width > window_width then
-        window_width = entry_width
-      end
-    end
-  end
-  table.insert(valid_recipes, 1, recipes[1]) -- add back the heading
-
-  return require("fzf-lua").fzf_exec(valid_recipes, {
-    winopts = {
-      height = #valid_recipes + 6,
-      width = window_width + 10,
-      title = "just recipes",
-    },
-    fzf_opts = { ["--header-lines"] = 1 },
-    actions = {
-      default = function(selection)
-        for _, sel in ipairs(selection) do
-          local recipe_name = vim.trim(vim.split(sel, "#")[1])
-          vim.system({ "just", recipe_name }, { text = true }, function(_)
-            vim.notify(string.format("Finished `just %s`", recipe_name), vim.log.levels.INFO)
-          end)
-        end
-      end,
-    },
-  })
-end, { desc = "Run `just` command" })
+vim.keymap.set({ "n" }, "<leader>j", u.fzf_just_command, { desc = "Run `just` command" })
 
 -- yank ring (clipboard history)
 -- also highlights yanked and put text with the YankyPut highlight group
@@ -774,52 +716,7 @@ autocmd({ "BufEnter", "BufWinEnter" }, {
     -- tables
 
     -- open a picker for the more specific table functions
-    vim.keymap.set({ "n" }, "<leader>mt", function()
-      local commands = {
-        { desc = "Create table", cmd = "lua require('markdown-plus.table.creator').create_table_interactive()" },
-        { desc = "Format table", cmd = "lua require('markdown-plus.table.format').format_table()" },
-        { desc = "Insert row below", cmd = "lua require('markdown-plus.table.manipulation').insert_row(false)" },
-        { desc = "Insert column left", cmd = "lua require('markdown-plus.table.manipulation').insert_column(true)" },
-        { desc = "Insert column right", cmd = "lua require('markdown-plus.table.manipulation').insert_column(false)" },
-        { desc = "Delete column", cmd = "lua require('markdown-plus.table.manipulation').delete_column(false)" },
-        { desc = "Duplicate column", cmd = "lua require('markdown-plus.table.manipulation').duplicate_column(false)" },
-        { desc = "Move column left", cmd = "lua require('markdown-plus.table.manipulation').move_column_left()" },
-        { desc = "Move column right", cmd = "lua require('markdown-plus.table.manipulation').move_column_right()" },
-        { desc = "Clear cell", cmd = "lua require('markdown-plus.table.manipulation').clear_cell()" },
-        { desc = "Sort by column", cmd = "lua require('markdown-plus.table.calculator').sort_by_column()" },
-        {
-          desc = "Sort by column (descending)",
-          cmd = "lua require('markdown-plus.table.calculator').sort_by_column(false)",
-        },
-      }
-
-      -- formatting function
-      local separator = "|"
-      local function format(item)
-        return string.format("%-30s %s %s", item.desc, separator, item.cmd)
-      end
-
-      -- build command table
-      local entries = {}
-      for _, v in pairs(commands) do
-        table.insert(entries, format(v))
-      end
-
-      -- sort and add header
-      table.sort(entries)
-      table.insert(entries, 1, format({ desc = "Description", cmd = "Command" }))
-
-      return require("fzf-lua").fzf_exec(entries, {
-        fzf_opts = { ["--header-lines"] = 1 },
-        actions = {
-          default = function(selection)
-            for _, sel in ipairs(selection) do
-              vim.cmd(vim.split(sel, separator)[2])
-            end
-          end,
-        },
-      })
-    end, { desc = "Table commands" })
+    vim.keymap.set({ "n" }, "<leader>mt", u.fzf_markdown_plus_commands, { desc = "Table commands" })
 
     keyset({ "n" }, "cic", "<Plug>(MarkdownPlusTableClearCell)i", "table [c]ell")
     keyset({ "n", "i" }, "<c-l>", "<Plug>(MarkdownPlusTableNavRight)", "Move to right cell")
