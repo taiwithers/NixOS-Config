@@ -13,6 +13,7 @@ _: {
       "--time-style=iso"
       "--icons=auto"
       "--color=always"
+      "--short-nix"
 
       # information content
       "--no-user"

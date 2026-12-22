@@ -321,6 +321,12 @@ require("which-key").add({
   { "gH", "<nop>", hidden = true }, -- enter select mode (: h Select-mode)
   { "g<C-h>", "<nop>", hidden = true }, -- enter select mode (: h Select-mode)
   { "K", "<nop>", hidden = true }, -- nvim creates this on LspAttach
+  { "gq", desc = "Format lines" },
+  { "gqq", "<nop>", hidden = true }, -- format current line
+  { "gqgq", "<nop>", hidden = true }, -- format current line
+  { "gw", "<nop>", hidden = true, mode = { "n", "v" } }, -- format, but don't move cursor
+  { "gww", "<nop>", hidden = true }, -- format current line
+  { "gwgw", "<nop>", hidden = true }, -- format current line
 })
 vim.keymap.set("n", "<leader>H", require("which-key").show, { desc = "Open which-key" })
 
@@ -826,7 +832,7 @@ end
 
 require("blink.cmp").setup({
   completion = {
-    accept = { dot_repeat = false },
+    documentation = { window = { scrollbar = false } },
     list = { max_items = 50 },
     menu = {
       scrollbar = false,
@@ -880,6 +886,17 @@ require("blink.cmp").setup({
     ["<C-f>"] = { "scroll_documentation_down", "fallback" },
     ["<Tab>"] = { "snippet_forward", "fallback" },
     ["<S-Tab>"] = { "snippet_backward", "fallback" },
+    ["<C-h>"] = {
+      function()
+        local documentation = require("blink.cmp.completion.windows.documentation")
+        if documentation.win:is_open() then
+          require("blink.cmp").hide_documentation()
+        else
+          require("blink.cmp").show_documentation()
+        end
+      end,
+      "fallback_to_mappings",
+    },
   },
   sources = {
     default = { "lsp", "nvim_lua", "buffer", "snippets", "path", "omni" },
@@ -998,6 +1015,7 @@ end, { desc = "Disable autoformat for buffer" })
 vim.api.nvim_create_user_command("ConformBufferEnable", function()
   vim.b.disable_autoformat = false
 end, { desc = "Re-enable autoformat for buffer" })
+vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
 
 ----------------------------------------------------------------------
 --                        LSP and Treesitter                        --
@@ -1155,7 +1173,10 @@ vim.lsp.config["ty"] = {
   root_markers = vim.lsp.config["ruff"].root_markers,
   settings = {
     ty = {
-      configuration = { rules = { ["unresolved-reference"] = "ignore" } },
+      configuration = {
+        rules = { ["unresolved-reference"] = "ignore" },
+        analysis = { ["return-type-inference"] = "always" },
+      },
       diagnosticMode = "off",
       inlayHints = { variableTypes = false, callArgumentNames = false },
     },
@@ -1363,7 +1384,7 @@ vim.keymap.set("n", "]d", function()
   u.diagnostic_jump(1)
 end, { desc = "Next diagnostic" })
 vim.keymap.set({ "n", "v" }, "gra", function()
-  fzf_lua.lsp_code_actions({ winopts = { preview = { layout = "vertical", vertical = "up:30%" } } })
+  fzf_lua.lsp_code_actions({ winopts = { preview = { layout = "horizontal", vertical = "up:30%" } } })
 end, { desc = "Preview available code actions" })
 
 -- Descriptions for defaults
@@ -1421,28 +1442,32 @@ autocmd({ "BufEnter", "BufWinEnter" }, {
         remove_template_string = true,
         restore_quotes = { normal = [["]] },
       })
-      local ts_select = require("nvim-treesitter-textobjects.select").select_textobject
+      local ts_select = function(textobject, textObjectSource)
+        return function()
+          require("nvim-treesitter-textobjects.select").select_textobject(textobject, textObjectSource)
+        end
+      end
       local ts_jump = require("nvim-treesitter-textobjects.move")
 
+      local make_next_previous_mappings = function(textobjectName, textObjectSource, startKey, endKey, description)
+        vim.keymap.set({ "n", "x", "o" }, "[" .. startKey, function()
+          ts_jump.goto_previous_start(textobjectName, textObjectSource)
+        end, { desc = "Jump to start of previous " .. description })
+        vim.keymap.set({ "n", "x", "o" }, "[" .. endKey, function()
+          ts_jump.goto_previous_end(textobjectName, textObjectSource)
+        end, { desc = "Jump to end of previous " .. description })
+        vim.keymap.set({ "n", "x", "o" }, "]" .. startKey, function()
+          ts_jump.goto_next_start(textobjectName, textObjectSource)
+        end, { desc = "Jump to start of next " .. description })
+        vim.keymap.set({ "n", "x", "o" }, "]" .. endKey, function()
+          ts_jump.goto_next_end(textobjectName, textObjectSource)
+        end, { desc = "Jump to end of next " .. description })
+      end
+
       -- functions
-      vim.keymap.set({ "x", "o" }, "if", function()
-        ts_select("@function.inner", "textobjects")
-      end, { desc = "Function definition" })
-      vim.keymap.set({ "x", "o" }, "af", function()
-        ts_select("@function.outer", "textobjects")
-      end, { desc = "Function definition" })
-      vim.keymap.set({ "n", "x", "o" }, "[f", function()
-        ts_jump.goto_previous_start("@function.outer", "textobjects")
-      end, { desc = "Jump to start of previous function" })
-      vim.keymap.set({ "n", "x", "o" }, "[F", function()
-        ts_jump.goto_previous_end("@function.outer", "textobjects")
-      end, { desc = "Jump to end of previous function" })
-      vim.keymap.set({ "n", "x", "o" }, "]f", function()
-        ts_jump.goto_next_start("@function.outer", "textobjects")
-      end, { desc = "Jump to start of next function" })
-      vim.keymap.set({ "n", "x", "o" }, "]F", function()
-        ts_jump.goto_next_end("@function.outer", "textobjects")
-      end, { desc = "Jump to end of next function" })
+      vim.keymap.set({ "x", "o" }, "if", ts_select("@function.inner", "textobjects"), { desc = "Function definition" })
+      vim.keymap.set({ "x", "o" }, "af", ts_select("@function.outer", "textobjects"), { desc = "Function definition" })
+      make_next_previous_mappings("@function.outer", "textobjects", "f", "F", "function")
 
       vim.keymap.set({ "n", "x", "o" }, "[a", function()
         ts_jump.goto_previous_start("@assignment.lhs", "textobjects")
@@ -1453,6 +1478,11 @@ autocmd({ "BufEnter", "BufWinEnter" }, {
       vim.keymap.set({ "n" }, "<leader>sp", function()
         require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner")
       end, { desc = "Swap current and next parameter" })
+
+      -- comments
+      vim.keymap.set({ "x", "o" }, "ac", ts_select("@comment.outer", "textobjects"), { desc = "Comment" })
+      vim.keymap.set({ "x", "o" }, "ic", ts_select("@comment.inner", "textobjects"), { desc = "Comment" })
+      make_next_previous_mappings("@comment.outer", "textobjects", "c", "C", "comment")
     end
   end,
 })
